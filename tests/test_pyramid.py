@@ -2,8 +2,8 @@ import pathlib
 
 import pytest
 import yaml
-from pyramid.config import Configurator  # type: ignore
-from pyramid_helloworld.backend import app  # type: ignore
+from pyramid.config import Configurator
+from pyramid_helloworld.backend import app
 
 from celery_yaml import includeme
 from celery_yaml.pyramid import resolve_entrypoint
@@ -38,5 +38,6 @@ def test_includeme():
 
     config = Configurator(settings=settings["app"])
     includeme(config)
+    assert app
     assert app.conf.broker_url == "amqp://guest:guest@rabbitmq:5672/"
     assert app.conf.result_backend == "rpc://"

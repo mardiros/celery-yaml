@@ -13,7 +13,7 @@ import envsub
 import yaml
 from celery import Celery
 from celery.schedules import crontab
-from celery.signals import user_preload_options  # type: ignore
+from celery.signals import user_preload_options
 from click import Option
 
 log = logging.getLogger(__name__)
@@ -40,6 +40,7 @@ def on_preload_parsed(options: Mapping[str, Any], **kwargs: Any) -> None:
 def add_yaml_option(app: Celery) -> None:
     help = "Celery configuration in a YAML file."
     help_key = "The key that contains the celery configuration."
+    assert app.user_options is not None
     app.user_options["preload"].add(Option(["--yaml"], required=True, help=help))
     app.user_options["preload"].add(
         Option(
@@ -98,5 +99,8 @@ class YamlLoader(celery.loaders.base.BaseLoader):
         if self.configure_logging and "logging" in _conf:
             dictConfig(_conf["logging"])
         if hasattr(self.app, "on_yaml_loaded"):
-            self.app.on_yaml_loaded(_conf, config_path=self.config_path)
+            self.app.on_yaml_loaded(  # type: ignore
+                _conf,
+                config_path=self.config_path,
+            )
         return _celery_config

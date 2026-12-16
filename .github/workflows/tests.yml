@@ -32,7 +32,7 @@ jobs:
 
       - name: Check types
         run: |
-          uv run mypy src/celery_yaml/
+          uv run ty check src/celery_yaml/
 
       - name: Run tests
         run: |
