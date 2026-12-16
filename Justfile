@@ -13,7 +13,7 @@ upgrade:
 lint:
     uv run ruff check .
 
-test: lint mypy unittest
+test: lint typecheck unittest
 
 unittest test_suite=default_test_suite:
     uv run pytest -sxv {{test_suite}}
@@ -27,12 +27,13 @@ cov test_suite=default_test_suite:
     uv run pytest --cov-report=html --cov={{package}} {{test_suite}}
     xdg-open htmlcov/index.html
 
-mypy:
-    uv run mypy src/ tests/
+typecheck:
+    uv run ty check src/ tests/
 
 fmt:
     uv run ruff check --fix .
     uv run ruff format src tests
+    uv run ty check --fix src/ tests/
 
 release major_minor_patch: test && changelog
     uv version --bump {{major_minor_patch}}
